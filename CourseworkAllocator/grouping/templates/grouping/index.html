@@ -1,0 +1,145 @@
+{% load custom_filters %}
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Coursework Group Divider</title>
+
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f5f7fa;
+        margin: 0;
+        padding: 0;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 30px;
+      }
+
+      label {
+        font-weight: 600;
+        font-size: 15px;
+        color: #444;
+      }
+
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        margin-top: 6px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        font-family: inherit;
+        box-sizing: border-box;
+      }
+
+      textarea {
+        height: 200px;
+        resize: vertical;
+      }
+
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        margin-right: 10px;
+        font-weight: 600;
+      }
+
+      button[name="action"][value="generate"] {
+        background: #4a90e2;
+        color: white;
+      }
+
+      button[name="action"][value="pdf"] {
+        background: #27ae60;
+        color: white;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      .group-title {
+        margin-top: 40px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #333;
+        text-align: center;
+      }
+
+      .group-box {
+        background: #eef2f7;
+        padding: 20px;
+        margin: 20px 0;
+        border-left: 6px solid #4a90e2;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .group-box h3 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        color: #2c3e50;
+      }
+
+      .group-box p {
+        margin: 0;
+        font-size: 15px;
+        color: #555;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Coursework Group Divider</h1>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <label>Section</label>
+        <input
+          type="text"
+          name="section"
+          value="{{ section }}"
+          placeholder="L2C1"
+        />
+
+        <label>Student Names (one per line)</label>
+        <textarea name="students">{{ students_raw }}</textarea>
+
+        <button type="submit" name="action" value="generate">
+          Generate Groups
+        </button>
+        <button type="submit" name="action" value="pdf">Download PDF</button>
+      </form>
+
+      {% if groups %}
+      <h2 class="group-title">Generated Groups</h2>
+
+      {% for group in groups %}
+      <div class="group-box">
+        <h3>Group {{ labels|index:forloop.counter0 }}</h3>
+        <p>{{ group|join:", " }}</p>
+      </div>
+      {% endfor %} {% endif %}
+    </div>
+  </body>
+</html>
